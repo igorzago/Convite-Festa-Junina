@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Convite Especial</title>
+    <style>
+        /* Estilização do Convite (CSS) */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .card-convite {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+            border: 2px solid #e0b0ff;
+        }
+        h1 { color: #8a2be2; margin-bottom: 5px; text-transform: uppercase; font-size: 1.5rem; }
+        h2 { color: #333; margin-top: 0; font-size: 2rem; }
+        .detalhes { font-size: 1.1rem; color: #555; margin: 15px 0; line-height: 1.6; }
+        .mensagem { font-style: italic; color: #666; margin: 20px 0; padding: 10px; background: #fbf6ff; border-radius: 8px; }
+        .alerta { font-weight: bold; color: #d9534f; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <div class="card-convite">
+        <h1 id="tipo-festa">Carregando...</h1>
+        <h2 id="anfitriao"></h2>
+        <p class="mensagem" id="mensagem"></p>
+        
+        <div class="detalhes">
+            <strong>📅 Data:</strong> <span id="data"></span><br>
+            <strong>⏰ Horário:</strong> <span id="horario"></span><br>
+            <strong>📍 Local:</strong> <span id="local-nome"></span><br>
+            <small id="local-endereco"></small>, <small id="local-cidade"></small>
+        </div>
+        
+        <p class="alerta">Confirmar presença até: <span id="confirmacao"></span></p>
+    </div>
+
+    <script>
+        // Script para ler o arquivo XML
+        fetch('convite.xml')
+            .then(response => response.text())
+            .then(data => {
+                // Converte o texto puro em um objeto XML navegável
+                let parser = new DOMParser();
+                let xmlDoc = parser.parseFromString(data, "text/xml");
+
+                // Extrai as informações das tags do XML e joga no HTML
+                document.getElementById("tipo-festa").innerText = "Convite de " + xmlDoc.getElementsByTagName("tipo")[0].childNodes[0].nodeValue;
+                document.getElementById("anfitriao").innerText = xmlDoc.getElementsByTagName("anfitriao")[0].childNodes[0].nodeValue;
+                document.getElementById("mensagem").innerText = `"${xmlDoc.getElementsByTagName("mensagem")[0].childNodes[0].nodeValue}"`;
+                document.getElementById("data").innerText = xmlDoc.getElementsByTagName("data")[0].childNodes[0].nodeValue;
+                document.getElementById("horario").innerText = xmlDoc.getElementsByTagName("horario")[0].childNodes[0].nodeValue;
+                
+                document.getElementById("local-nome").innerText = xmlDoc.getElementsByTagName("nome")[0].childNodes[0].nodeValue;
+                document.getElementById("local-endereco").innerText = xmlDoc.getElementsByTagName("endereco")[0].childNodes[0].nodeValue;
+                document.getElementById("local-cidade").innerText = xmlDoc.getElementsByTagName("cidade")[0].childNodes[0].nodeValue;
+                
+                document.getElementById("confirmacao").innerText = xmlDoc.getElementsByTagName("confirmacao_ate")[0].childNodes[0].nodeValue;
+            })
+            .catch(error => {
+                console.error("Erro ao ler o XML:", error);
+                document.getElementById("tipo-festa").innerText = "Erro ao carregar o convite.";
+            });
+    </script>
+
+</body>
+</html>
